@@ -28,9 +28,9 @@ class Settings(BaseSettings):
     AGENT_DB_PASSWORD: SecretStr
 
     # LLM
-    LLM_PROVIDER: str | None = None
-    LLM_MODEL: str | None = None
-    LLM_API_KEY: SecretStr | None = None
+    LLM_PROVIDER: str = "groq"
+    LLM_MODEL: str = "qwen/qwen3.8-27b"
+    GROQ_API_KEY: SecretStr | None = None
 
     # SQL Safety
     MAX_ROWS: int = 100

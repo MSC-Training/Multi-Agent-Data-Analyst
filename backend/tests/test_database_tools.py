@@ -4,6 +4,7 @@ import json
 import pytest
 
 from backend.app.core.config import settings
+from backend.app.db.connection import get_connection
 from backend.app.security.sql_validator import SQLValidationError
 from backend.app.tools.database_tools import (
     get_database_schema,
@@ -12,6 +13,45 @@ from backend.app.tools.database_tools import (
 
 
 pytestmark = pytest.mark.usefixtures("database_pool")
+
+
+def test_database_role_has_read_only_permissions() -> None:
+    """Verify the configured role can read but cannot modify database data."""
+    with get_connection() as connection:
+        permissions = connection.execute(
+            """
+            SELECT
+                current_user,
+                has_table_privilege(
+                    current_user, 'public.customers', 'SELECT'
+                ),
+                has_table_privilege(
+                    current_user, 'public.customers', 'INSERT'
+                ),
+                has_table_privilege(
+                    current_user, 'public.customers', 'UPDATE'
+                ),
+                has_table_privilege(
+                    current_user, 'public.customers', 'DELETE'
+                ),
+                has_schema_privilege(
+                    current_user, 'public', 'CREATE'
+                ),
+                has_database_privilege(
+                    current_user, current_database(), 'CREATE'
+                )
+            """
+        ).fetchone()
+
+    assert permissions == (
+        settings.POSTGRES_USER,
+        True,
+        False,
+        False,
+        False,
+        False,
+        False,
+    )
 
 
 def test_get_database_schema() -> None:

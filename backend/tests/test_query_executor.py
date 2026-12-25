@@ -2,17 +2,11 @@
 import pytest
 
 from backend.app.core.config import settings
-from backend.app.db.connection import open_pool, close_pool
 from backend.app.db.query_executor import execute_query
 from backend.app.security.sql_validator import SQLValidationError
 
 
-@pytest.fixture(scope="module", autouse=True)
-def database_pool():
-    """Open the database connection pool for this test module."""
-    open_pool()
-    yield
-    close_pool()
+pytestmark = pytest.mark.usefixtures("database_pool")
 
 
 def test_execute_select_query() -> None:

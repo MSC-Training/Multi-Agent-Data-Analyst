@@ -4,7 +4,6 @@ import json
 import pytest
 
 from backend.app.core.config import settings
-from backend.app.db.connection import open_pool, close_pool
 from backend.app.security.sql_validator import SQLValidationError
 from backend.app.tools.database_tools import (
     get_database_schema,
@@ -12,12 +11,7 @@ from backend.app.tools.database_tools import (
 )
 
 
-@pytest.fixture(scope="module", autouse=True)
-def database_pool():
-    """Open and close the database connection pool for these tests."""
-    open_pool()
-    yield
-    close_pool()
+pytestmark = pytest.mark.usefixtures("database_pool")
 
 
 def test_get_database_schema() -> None:

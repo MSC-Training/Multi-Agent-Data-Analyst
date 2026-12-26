@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = "groq"
     LLM_MODEL: str = "qwen/qwen3.8-27b"
     GROQ_API_KEY: SecretStr | None = None
+    GOOGLE_API_KEY: SecretStr | None = None
 
     # SQL Safety
     MAX_ROWS: int = 100

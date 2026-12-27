@@ -56,6 +56,10 @@ def test_accept_valid_select_queries(query: str) -> None:
         )
         SELECT * FROM deleted
         """,
+        "SELECT * FROM customers FOR UPDATE",
+        "SELECT * FROM customers FOR SHARE",
+        "SELECT * FROM customers FOR NO KEY UPDATE",
+        "SELECT * FROM customers FOR KEY SHARE",
     ],
 )
 def test_reject_unsafe_queries(query: str) -> None:

@@ -1,9 +1,12 @@
+import pytest
+
 from backend.app.core.llm import get_chat_model
 from backend.app.tools.database_tools import (
     get_database_schema,
     run_sql_query,
 )
 
+pytestmark = pytest.mark.integration
 
 def test_groq_selects_schema_tool() -> None:
     """Test that Groq selects the schema tool for a schema question."""

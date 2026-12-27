@@ -1,8 +1,9 @@
+import pytest
 
 from langchain.tools import tool
-
 from backend.app.core.llm import get_chat_model
 
+pytestmark = pytest.mark.integration
 
 @tool
 def get_customer_count() -> str:

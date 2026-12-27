@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: northwind
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?set it in .env}
+    ports:
+      # host:container (5433 avoids a local PostgreSQL)
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Scripts here run once, on an empty database
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d northwind"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

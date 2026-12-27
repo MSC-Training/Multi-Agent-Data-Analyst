@@ -4,7 +4,7 @@ import pytest
 from backend.app.core.config import settings
 from backend.app.db.query_executor import execute_query
 from backend.app.security.sql_validator import SQLValidationError
-
+from psycopg.errors import QueryCanceled
 
 pytestmark = pytest.mark.usefixtures("database_pool")
 
@@ -44,3 +44,17 @@ def test_reject_unsafe_queries(query: str) -> None:
     """Reject write operations before executing them."""
     with pytest.raises(SQLValidationError):
         execute_query(query)
+        
+def test_query_timeout_and_connection_reuse(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Cancel long queries and reuse the connection afterward."""
+    monkeypatch.setattr(settings, "QUERY_TIMEOUT", 1)
+
+    with pytest.raises(QueryCanceled):
+        execute_query("SELECT pg_sleep(2)")
+
+    result = execute_query("SELECT 1 AS value")
+
+    assert result.rows[0]["value"] == 1
+    assert result.row_count == 1
